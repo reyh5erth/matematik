@@ -1,0 +1,603 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>9. Sınıf Matematik Quiz</title>
+
+<style>
+* {
+ box-sizing:border-box;
+}
+
+body {
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#171447,#5635a5,#a34fc5);
+ min-height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:20px;
+}
+
+.game {
+ background:white;
+ color:#242044;
+ width:100%;
+ max-width:550px;
+ padding:30px;
+ border-radius:25px;
+ box-shadow:0 15px 45px #0005;
+ text-align:center;
+}
+
+h1 {
+ color:#5635a5;
+ font-size:30px;
+}
+
+h2 {
+ font-size:24px;
+}
+
+.menu-buttons {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:15px;
+ margin-top:35px;
+}
+
+.topic {
+ padding:22px 10px;
+ border:0;
+ border-radius:15px;
+ background:#713bc0;
+ color:white;
+ font-size:18px;
+ font-weight:bold;
+ cursor:pointer;
+ transition:.2s;
+}
+
+.topic:hover {
+ background:#51299b;
+ transform:scale(1.04);
+}
+
+.topic:last-child {
+ grid-column:1/3;
+ width:65%;
+ justify-self:center;
+}
+
+.info {
+ display:flex;
+ justify-content:center;
+ margin:20px 0;
+ font-weight:bold;
+ color:#6336b5;
+}
+
+.bar {
+ background:#eee;
+ height:10px;
+ border-radius:10px;
+ overflow:hidden;
+}
+
+.progress {
+ height:100%;
+ width:0%;
+ background:#8b4ee8;
+ transition:.3s;
+}
+
+#question {
+ font-size:24px;
+ margin:30px 0;
+ min-height:65px;
+}
+
+.answers {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+
+.answer {
+ padding:17px 10px;
+ border:2px solid #e5dafa;
+ border-radius:13px;
+ background:#f8f5ff;
+ color:#39236d;
+ font-size:18px;
+ font-weight:bold;
+ cursor:pointer;
+ transition:.2s;
+}
+
+.answer:hover:not(:disabled) {
+ background:#e9ddff;
+ transform:scale(1.03);
+}
+
+.answer:disabled {
+ cursor:default;
+}
+
+.correct {
+ background:#baf2ce!important;
+ border-color:#25a65a!important;
+}
+
+.wrong {
+ background:#f8f5ff!important;
+ border-color:#e5dafa!important;
+}
+
+.feedback {
+ margin:20px 0;
+ font-size:38px;
+ font-weight:bold;
+ display:none;
+}
+
+.feedback.bad {
+ display:block;
+ color:#e32636;
+}
+
+.feedback.good {
+ display:block;
+ color:#25a65a;
+}
+
+.next {
+ background:#713bc0;
+ color:white;
+ border:0;
+ padding:15px 35px;
+ border-radius:12px;
+ font-size:17px;
+ font-weight:bold;
+ cursor:pointer;
+ margin-top:20px;
+}
+
+.next:hover {
+ background:#51299b;
+}
+
+.hidden {
+ display:none!important;
+}
+
+#result {
+ padding:20px;
+}
+
+#result h2 {
+ color:#713bc0;
+ font-size:30px;
+}
+
+.score {
+ font-size:26px;
+ font-weight:bold;
+ color:#5635a5;
+ margin:25px;
+}
+
+@media(max-width:400px) {
+ .game {
+  padding:20px;
+ }
+ .topic {
+  font-size:16px;
+ }
+ #question {
+  font-size:21px;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game" id="game">
+
+<!-- ANA MENÜ -->
+<div id="menu">
+
+<h1>Matematik Quiz</h1>
+
+<div class="menu-buttons">
+
+<button class="topic" onclick="startQuiz('mutlak')">
+Mutlak Değer
+</button>
+
+<button class="topic" onclick="startQuiz('koklu')">
+Köklü Sayılar
+</button>
+
+<button class="topic" onclick="startQuiz('uslu')">
+Üslü Sayılar
+</button>
+
+</div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="hidden">
+
+<div class="info">
+<span id="topicName">Matematik</span>
+&nbsp; | &nbsp;
+<span id="number">Soru: 1 / 10</span>
+</div>
+
+<div class="bar">
+<div class="progress" id="progress"></div>
+</div>
+
+<h2 id="question"></h2>
+
+<div class="answers" id="answers"></div>
+
+<div id="feedback" class="feedback"></div>
+
+<button class="next hidden" id="next" onclick="nextQuestion()">
+Sonraki Soru
+</button>
+
+</div>
+
+<!-- SONUÇ -->
+<div id="result" class="hidden">
+
+<h2>Quiz Tamamlandı!</h2>
+
+<p id="resultTopic"></p>
+
+<div class="score" id="score"></div>
+
+<p id="message"></p>
+
+<button class="next" onclick="restartQuiz()">
+Tekrar Oyna
+</button>
+
+<br>
+
+<button class="next" onclick="goHome()">
+Ana Menü
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+// ÜSLÜ SAYILAR
+// Gönderdiğin kodla tamamen aynı 10 soru.
+
+const usluQuestions = [
+{
+q:"2³ işleminin sonucu kaçtır?",
+a:["6","8","9","12"],c:1
+},
+{
+q:"5² işleminin sonucu kaçtır?",
+a:["10","15","25","50"],c:2
+},
+{
+q:"3⁴ işleminin sonucu kaçtır?",
+a:["27","64","81","12"],c:2
+},
+{
+q:"2⁰ işleminin sonucu kaçtır?",
+a:["0","1","2","10"],c:1
+},
+{
+q:"10³ işleminin sonucu kaçtır?",
+a:["100","1000","10000","30"],c:1
+},
+{
+q:"4² + 2³ işleminin sonucu kaçtır?",
+a:["20","24","16","32"],c:1
+},
+{
+q:"2⁵ ÷ 2² işleminin sonucu kaçtır?",
+a:["4","6","8","16"],c:2
+},
+{
+q:"3² × 3³ işleminin sonucu kaçtır?",
+a:["81","243","729","27"],c:1
+},
+{
+q:"(-2)⁴ işleminin sonucu kaçtır?",
+a:["-16","-8","8","16"],c:3
+},
+{
+q:"5⁰ + 2³ işleminin sonucu kaçtır?",
+a:["8","9","10","13"],c:1
+}
+];
+
+// MUTLAK DEĞER
+const mutlakQuestions = [
+{
+q:"|-8| işleminin sonucu kaçtır?",
+a:["-8","8","0","16"],c:1
+},
+{
+q:"|5| + |-3| işleminin sonucu kaçtır?",
+a:["2","8","-8","15"],c:1
+},
+{
+q:"|-12| - |4| işleminin sonucu kaçtır?",
+a:["16","8","-8","4"],c:1
+},
+{
+q:"|0| işleminin sonucu kaçtır?",
+a:["1","-1","0","10"],c:2
+},
+{
+q:"|-7| × |2| işleminin sonucu kaçtır?",
+a:["9","14","-14","5"],c:1
+},
+{
+q:"|−15| ÷ |3| işleminin sonucu kaçtır?",
+a:["3","5","-5","12"],c:1
+},
+{
+q:"|x| = 6 ise x hangi değerleri alabilir?",
+a:["Sadece 6","Sadece -6","6 ve -6","0 ve 6"],c:2
+},
+{
+q:"|-4| + |−6| − |2| işleminin sonucu kaçtır?",
+a:["4","8","12","10"],c:1
+},
+{
+q:"|3 − 9| işleminin sonucu kaçtır?",
+a:["-6","6","12","-12"],c:1
+},
+{
+q:"|−5| + |−5| işleminin sonucu kaçtır?",
+a:["0","5","10","-10"],c:2
+}
+];
+
+// KÖKLÜ SAYILAR
+const kokluQuestions = [
+{
+q:"√49 işleminin sonucu kaçtır?",
+a:["6","7","8","9"],c:1
+},
+{
+q:"√81 işleminin sonucu kaçtır?",
+a:["7","8","9","10"],c:2
+},
+{
+q:"√25 + √16 işleminin sonucu kaçtır?",
+a:["7","9","11","12"],c:1
+},
+{
+q:"√100 işleminin sonucu kaçtır?",
+a:["5","10","20","100"],c:1
+},
+{
+q:"√64 − √9 işleminin sonucu kaçtır?",
+a:["3","4","5","6"],c:2
+},
+{
+q:"√36 × √4 işleminin sonucu kaçtır?",
+a:["6","12","18","24"],c:1
+},
+{
+q:"√144 ÷ √4 işleminin sonucu kaçtır?",
+a:["4","6","8","12"],c:1
+},
+{
+q:"√50 sayısının sadeleşmiş hali hangisidir?",
+a:["2√5","5√2","10√5","5√5"],c:1
+},
+{
+q:"3√2 + 2√2 işleminin sonucu kaçtır?",
+a:["5√2","6√2","5√4","√2"],c:0
+},
+{
+q:"√121 + √1 işleminin sonucu kaçtır?",
+a:["10","11","12","13"],c:2
+}
+];
+
+let questions = [];
+let current = 0;
+let answered = false;
+let score = 0;
+let selectedTopic = "";
+
+// QUIZ BAŞLAT
+function startQuiz(topic) {
+
+if(topic==="uslu") {
+ questions=usluQuestions;
+ selectedTopic="Üslü Sayılar";
+}
+
+if(topic==="mutlak") {
+ questions=mutlakQuestions;
+ selectedTopic="Mutlak Değer";
+}
+
+if(topic==="koklu") {
+ questions=kokluQuestions;
+ selectedTopic="Köklü Sayılar";
+}
+
+current=0;
+score=0;
+
+document.getElementById("menu").classList.add("hidden");
+document.getElementById("result").classList.add("hidden");
+document.getElementById("quiz").classList.remove("hidden");
+
+document.getElementById("topicName").textContent=selectedTopic;
+
+loadQuestion();
+}
+
+// SORU YÜKLE
+function loadQuestion() {
+
+answered=false;
+
+const q=questions[current];
+
+document.getElementById("number").textContent=
+"Soru: "+(current+1)+" / 10";
+
+document.getElementById("progress").style.width=
+(current/10*100)+"%";
+
+document.getElementById("question").textContent=q.q;
+
+document.getElementById("next").classList.add("hidden");
+
+const feedback=document.getElementById("feedback");
+feedback.className="feedback";
+feedback.textContent="";
+
+const area=document.getElementById("answers");
+area.innerHTML="";
+
+q.a.forEach((answer,i)=>{
+
+const btn=document.createElement("button");
+
+btn.className="answer";
+btn.textContent=String.fromCharCode(65+i)+") "+answer;
+btn.onclick=()=>checkAnswer(i,btn);
+
+area.appendChild(btn);
+
+});
+
+}
+
+// CEVAP KONTROL
+function checkAnswer(choice,btn) {
+
+if(answered)return;
+
+answered=true;
+
+const q=questions[current];
+
+const buttons=document.querySelectorAll(".answer");
+
+buttons.forEach(b=>b.disabled=true);
+
+const feedback=document.getElementById("feedback");
+
+if(choice===q.c) {
+
+btn.classList.add("correct");
+feedback.innerHTML="✓ DOĞRU";
+feedback.className="feedback good";
+score++;
+
+} else {
+
+feedback.innerHTML="✖<br>YANLIŞ";
+feedback.className="feedback bad";
+
+}
+
+document.getElementById("next").classList.remove("hidden");
+
+if(current===9) {
+document.getElementById("next").textContent="Bitir";
+}
+
+}
+
+// SONRAKİ SORU
+function nextQuestion() {
+
+current++;
+
+if(current<10) {
+
+loadQuestion();
+
+} else {
+
+showResult();
+
+}
+
+}
+
+// SONUÇ EKRANI
+function showResult() {
+
+document.getElementById("quiz").classList.add("hidden");
+document.getElementById("result").classList.remove("hidden");
+
+document.getElementById("resultTopic").textContent=
+selectedTopic+" testi tamamlandı.";
+
+document.getElementById("score").textContent=
+"10 soruda "+score+" doğru!";
+
+let message="";
+
+if(score===10) {
+message="Mükemmel! Bütün soruları doğru yaptın! 🏆";
+}
+else if(score>=7) {
+message="Harika! Konuyu çok iyi öğrenmişsin! 🎉";
+}
+else if(score>=5) {
+message="Güzel! Biraz daha çalışarak geliştirebilirsin. 👍";
+}
+else {
+message="Pes etme! Tekrar çalışıp yeniden dene. 💪";
+}
+
+document.getElementById("message").textContent=message;
+
+}
+
+// TEKRAR OYNA
+function restartQuiz() {
+
+current=0;
+score=0;
+
+document.getElementById("result").classList.add("hidden");
+document.getElementById("quiz").classList.remove("hidden");
+
+loadQuestion();
+
+}
+
+// ANA MENÜ
+function goHome() {
+
+document.getElementById("quiz").classList.add("hidden");
+document.getElementById("result").classList.add("hidden");
+document.getElementById("menu").classList.remove("hidden");
+
+}
+
+</script>
+
+</body>
+</html>
